@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NourishPlan - Online Recipe & Meal Planner</title>
+  <meta name="description" content="Manage recipes, plan weekly meals, track nutrition, and automatically generate grocery lists in a premium dashboard.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon-bg">
+          <i data-lucide="chef-hat" class="logo-icon"></i>
+        </div>
+        <span class="logo-text">Nourish<span>Plan</span></span>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="recipes" id="nav-recipes">
+          <i data-lucide="book-open"></i>
+          <span>Recipe Book</span>
+        </button>
+        <button class="nav-item" data-tab="planner" id="nav-planner">
+          <i data-lucide="calendar"></i>
+          <span>Meal Planner</span>
+        </button>
+        <button class="nav-item" data-tab="grocery" id="nav-grocery">
+          <i data-lucide="shopping-bag"></i>
+          <span>Grocery List</span>
+        </button>
+        <button class="nav-item" data-tab="nutrition" id="nav-nutrition">
+          <i data-lucide="activity"></i>
+          <span>Nutrition</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" id="theme-toggle-sidebar" aria-label="Toggle theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+          <span>Theme Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav">
+      <button class="mobile-nav-item active" data-tab="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+      </button>
+      <button class="mobile-nav-item" data-tab="recipes">
+        <i data-lucide="book-open"></i>
+      </button>
+      <button class="mobile-nav-item" data-tab="planner">
+        <i data-lucide="calendar"></i>
+      </button>
+      <button class="mobile-nav-item" data-tab="grocery">
+        <i data-lucide="shopping-bag"></i>
+      </button>
+      <button class="mobile-nav-item" data-tab="nutrition">
+        <i data-lucide="activity"></i>
+      </button>
+    </nav>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 id="tab-title">Dashboard</h1>
+          <p id="header-greeting" class="text-secondary">Welcome back! Here is your plan today.</p>
+        </div>
+        <div class="header-right">
+          <div class="header-widget shadow-sm" id="today-date-widget">
+            <i data-lucide="clock"></i>
+            <span id="header-date">Thursday, July 16</span>
+          </div>
+          <button class="theme-toggle-btn mobile-theme-btn" id="theme-toggle-header" aria-label="Toggle theme">
+            <i data-lucide="sun" class="sun-icon"></i>
+            <i data-lucide="moon" class="moon-icon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="dashboard-tab" class="tab-panel active">
+        <!-- Quick Summary Cards -->
+        <div class="dashboard-grid">
+          <!-- Left Main Card: Today's Plan -->
+          <div class="glass-card plan-today-card">
+            <div class="card-header">
+              <h2>Today's Menu</h2>
+              <button class="btn btn-secondary btn-sm" id="dashboard-go-to-planner">
+                Edit Schedule <i data-lucide="arrow-right" class="icon-xs"></i>
+              </button>
+            </div>
+            <div class="today-meals-list" id="today-meals-container">
+              <!-- Dynamically populated today's meals -->
+            </div>
+          </div>
+
+          <!-- Right Card: Nutrition Rings Summary -->
+          <div class="glass-card nutrition-summary-card">
+            <div class="card-header">
+              <h2>Daily Macros</h2>
+              <button class="btn btn-icon btn-secondary btn-sm" id="dashboard-configure-targets-1" title="Adjust Targets">
+                <i data-lucide="settings" class="icon-sm"></i>
+              </button>
+            </div>
+            
+            <div class="ring-progress-container">
+              <div class="ring-wrapper">
+                <svg class="progress-ring" width="120" height="120">
+                  <circle class="progress-ring-circle-bg" stroke="var(--bg-card-border)" stroke-width="10" fill="transparent" r="50" cx="60" cy="60"/>
+                  <circle class="progress-ring-circle" id="calorie-progress-ring" stroke="var(--accent-primary)" stroke-dasharray="314.16 314.16" stroke-dashoffset="314.16" stroke-width="10" stroke-linecap="round" fill="transparent" r="50" cx="60" cy="60"/>
+                </svg>
+                <div class="ring-label">
+                  <span class="ring-val" id="dashboard-cal-count">0</span>
+                  <span class="ring-unit">kcal</span>
+                </div>
+              </div>
+              <div class="ring-stats">
+                <div class="macro-stat-row">
+                  <span class="dot p-dot"></span>
+                  <span class="lbl">Protein:</span>
+                  <span class="val" id="dashboard-protein-progress">0g / 0g</span>
+                </div>
+                <div class="macro-stat-row">
+                  <span class="dot c-dot"></span>
+                  <span class="lbl">Carbs:</span>
+                  <span class="val" id="dashboard-carbs-progress">0g / 0g</span>
+                </div>
+                <div class="macro-stat-row">
+                  <span class="dot f-dot"></span>
+                  <span class="lbl">Fat:</span>
+                  <span class="val" id="dashboard-fat-progress">0g / 0g</span>
+                </div>
+              </div>
+            </div>
+            <div class="progress-bar-stack">
+              <div class="mini-progress-bar">
+                <div class="bar-lbl">Calories <span id="cal-percent">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" id="cal-bar-fill" style="width: 0%; background: var(--accent-primary);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Left: Smart Hydration Widget -->
+          <div class="glass-card hydration-card">
+            <div class="card-header">
+              <h2>Water Intake</h2>
+              <span class="water-goal-text" id="water-goal-display">Goal: 2500 ml</span>
+            </div>
+            <div class="water-container">
+              <div class="water-glass-display">
+                <div class="water-wave-container">
+                  <div class="water-level" id="water-fill-level" style="height: 0%;"></div>
+                </div>
+                <div class="water-glass-overlay"></div>
+                <span class="water-amount" id="water-value-display">0 ml</span>
+              </div>
+              <div class="water-controls">
+                <p class="text-secondary text-sm">Stay hydrated throughout the day!</p>
+                <div class="water-buttons">
+                  <button class="btn btn-secondary" id="btn-add-water-250"><i data-lucide="plus"></i> 250 ml</button>
+                  <button class="btn btn-secondary" id="btn-add-water-500"><i data-lucide="plus"></i> 500 ml</button>
+                  <button class="btn btn-icon btn-danger" id="btn-reset-water" title="Reset Water"><i data-lucide="rotate-ccw" class="icon-sm"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Right: Quick Insights / Recommendations -->
+          <div class="glass-card insights-card">
+            <div class="card-header">
+              <h2>Quick Actions</h2>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="action-btn" id="action-add-recipe">
+                <div class="action-icon purple"><i data-lucide="plus"></i></div>
+                <span>Create Recipe</span>
+              </button>
+              <button class="action-btn" id="action-view-grocery">
+                <div class="action-icon orange"><i data-lucide="shopping-bag"></i></div>
+                <span>Shopping List</span>
+              </button>
+              <button class="action-btn" id="action-plan-meal">
+                <div class="action-icon green"><i data-lucide="calendar"></i></div>
+                <span>Plan Meals</span>
+              </button>
+              <button class="action-btn" id="action-clear-plan">
+                <div class="action-icon red"><i data-lucide="trash-2"></i></div>
+                <span>Reset Week</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RECIPE BOOK -->
+      <section id="recipes-tab" class="tab-panel">
+        <div class="tab-controls-header">
+          <div class="search-filter-bar">
+            <div class="search-input-wrapper">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="recipe-search" placeholder="Search recipes by name, tags, or ingredients...">
+            </div>
+            <div class="filter-dropdowns">
+              <select id="recipe-filter-category" class="select-input">
+                <option value="all">All Categories</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Snack">Snack</option>
+              </select>
+              <select id="recipe-filter-difficulty" class="select-input">
+                <option value="all">All Difficulties</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-new-recipe">
+            <i data-lucide="plus"></i> Add New Recipe
+          </button>
+        </div>
+
+        <div class="recipes-grid" id="recipes-container">
+          <!-- Dynamically populated recipes -->
+        </div>
+      </section>
+
+      <!-- TAB 3: MEAL PLANNER -->
+      <section id="planner-tab" class="tab-panel">
+        <div class="tab-controls-header">
+          <div class="planner-info">
+            <h2>Weekly Schedule</h2>
+            <p class="text-secondary">Plan your meals for each day. Nutrition targets update automatically.</p>
+          </div>
+          <div class="planner-actions">
+            <button class="btn btn-secondary" id="btn-clear-planner-week">
+              <i data-lucide="trash-2"></i> Reset Week
+            </button>
+          </div>
+        </div>
+
+        <div class="planner-grid" id="planner-calendar-container">
+          <!-- Dynamically generated days of the week -->
+        </div>
+      </section>
+
+      <!-- TAB 4: GROCERY LIST -->
+      <section id="grocery-tab" class="tab-panel">
+        <div class="grocery-layout">
+          <!-- Grocery List Left: Checklist items grouped by category -->
+          <div class="glass-card grocery-list-card">
+            <div class="card-header">
+              <h2>Aggregated Ingredients</h2>
+              <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" id="btn-export-grocery">
+                  <i data-lucide="copy" class="icon-xs"></i> Copy List
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-clear-bought">
+                  Clear Checked
+                </button>
+              </div>
+            </div>
+            
+            <div class="grocery-content">
+              <div class="grocery-categories" id="grocery-items-container">
+                <!-- Grouped categories will load here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Grocery List Right: Manual Add & Helper Widget -->
+          <div class="grocery-sidebar">
+            <div class="glass-card add-custom-item-card">
+              <div class="card-header">
+                <h3>Add Extra Items</h3>
+              </div>
+              <form id="add-manual-grocery-form" class="custom-item-form">
+                <div class="form-group">
+                  <label for="manual-item-name">Item Name</label>
+                  <input type="text" id="manual-item-name" placeholder="e.g. Milk, Napkins, Olive oil" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="manual-item-amount">Amount</label>
+                    <input type="number" step="any" id="manual-item-amount" placeholder="e.g. 1, 500" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="manual-item-unit">Unit</label>
+                    <input type="text" id="manual-item-unit" placeholder="e.g. liter, g, pcs">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="manual-item-category">Category</label>
+                  <select id="manual-item-category" class="select-input">
+                    <option value="Produce">Produce</option>
+                    <option value="Meat & Seafood">Meat & Seafood</option>
+                    <option value="Dairy & Eggs">Dairy & Eggs</option>
+                    <option value="Pantry">Pantry</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Frozen Foods">Frozen Foods</option>
+                    <option value="Other" selected>Other</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add to List</button>
+              </form>
+            </div>
+
+            <div class="glass-card info-grocery-card">
+              <div class="grocery-summary-stat">
+                <span class="stat-number" id="grocery-total-count">0</span>
+                <span class="stat-label">Total Ingredients</span>
+              </div>
+              <div class="grocery-summary-stat">
+                <span class="stat-number text-success" id="grocery-bought-count">0</span>
+                <span class="stat-label">Acquired</span>
+              </div>
+              <div class="grocery-progress-bar">
+                <div class="bar-track"><div class="bar-fill bg-success" id="grocery-progress-fill" style="width: 0%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: NUTRITION & TARGETS -->
+      <section id="nutrition-tab" class="tab-panel">
+        <div class="nutrition-layout">
+          <!-- Top Row: Nutrition Summary Cards -->
+          <div class="nutrition-dashboard-cards">
+            <!-- Calorie Card -->
+            <div class="glass-card macro-box">
+              <div class="macro-box-header">
+                <h3>Calories</h3>
+                <i data-lucide="flame" class="text-danger"></i>
+              </div>
+              <div class="macro-box-value">
+                <span id="nut-cal-current">0</span> <span class="unit">/ <span id="nut-cal-target">2000</span> kcal</span>
+              </div>
+              <div class="macro-bar-container">
+                <div class="bar-track"><div class="bar-fill" id="nut-cal-fill" style="width: 0%; background: var(--accent-primary)"></div></div>
+              </div>
+              <p class="macro-status text-secondary" id="nut-cal-status">0% of daily target reached</p>
+            </div>
+
+            <!-- Protein Card -->
+            <div class="glass-card macro-box">
+              <div class="macro-box-header">
+                <h3>Protein</h3>
+                <i data-lucide="dumbbell" class="text-primary"></i>
+              </div>
+              <div class="macro-box-value">
+                <span id="nut-protein-current">0</span> <span class="unit">/ <span id="nut-protein-target">120</span> g</span>
+              </div>
+              <div class="macro-bar-container">
+                <div class="bar-track"><div class="bar-fill" id="nut-protein-fill" style="width: 0%; background: var(--protein-color)"></div></div>
+              </div>
+              <p class="macro-status text-secondary" id="nut-protein-status">0% of daily target reached</p>
+            </div>
+
+            <!-- Carbs Card -->
+            <div class="glass-card macro-box">
+              <div class="macro-box-header">
+                <h3>Carbohydrates</h3>
+                <i data-lucide="wheat" class="text-warning"></i>
+              </div>
+              <div class="macro-box-value">
+                <span id="nut-carbs-current">0</span> <span class="unit">/ <span id="nut-carbs-target">230</span> g</span>
+              </div>
+              <div class="macro-bar-container">
+                <div class="bar-track"><div class="bar-fill" id="nut-carbs-fill" style="width: 0%; background: var(--carbs-color)"></div></div>
+              </div>
+              <p class="macro-status text-secondary" id="nut-carbs-status">0% of daily target reached</p>
+            </div>
+
+            <!-- Fat Card -->
+            <div class="glass-card macro-box">
+              <div class="macro-box-header">
+                <h3>Fat</h3>
+                <i data-lucide="droplet" class="text-success"></i>
+              </div>
+              <div class="macro-box-value">
+                <span id="nut-fat-current">0</span> <span class="unit">/ <span id="nut-fat-target">65</span> g</span>
+              </div>
+              <div class="macro-bar-container">
+                <div class="bar-track"><div class="bar-fill" id="nut-fat-fill" style="width: 0%; background: var(--fat-color)"></div></div>
+              </div>
+              <p class="macro-status text-secondary" id="nut-fat-status">0% of daily target reached</p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Weekly Charts and Config -->
+          <div class="nutrition-details-grid">
+            <!-- Weekly Calorie Breakdown Chart -->
+            <div class="glass-card nutrition-chart-card">
+              <div class="card-header">
+                <h2>Weekly Calorie Breakdown</h2>
+              </div>
+              <div class="chart-content">
+                <div class="custom-bar-chart" id="nutrition-weekly-chart">
+                  <!-- Generated custom HTML/CSS Bar Chart -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Set Daily Goals Panel -->
+            <div class="glass-card customize-targets-card">
+              <div class="card-header">
+                <h2>Configure Targets</h2>
+              </div>
+              <form id="targets-settings-form" class="targets-form">
+                <div class="form-group">
+                  <label for="target-calories">Daily Calorie Limit (kcal)</label>
+                  <input type="number" id="target-calories" min="500" max="10000" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="target-protein">Protein (g)</label>
+                    <input type="number" id="target-protein" min="10" max="500" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="target-carbs">Carbohydrates (g)</label>
+                    <input type="number" id="target-carbs" min="10" max="1000" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="target-fat">Fat (g)</label>
+                    <input type="number" id="target-fat" min="5" max="300" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="target-water">Water Goal (ml)</label>
+                    <input type="number" id="target-water" step="50" min="500" max="10000" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Target Settings</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: RECIPE DETAIL MODAL -->
+  <div class="modal" id="recipe-detail-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close modal"><i data-lucide="x"></i></button>
+        <div class="recipe-detail-layout" id="recipe-detail-body">
+          <!-- Dynamically populated on open -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RECIPE EDITOR FORM MODAL (Add/Edit) -->
+  <div class="modal" id="recipe-editor-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close modal"><i data-lucide="x"></i></button>
+        <div class="modal-header">
+          <h2 id="recipe-editor-title">Create New Recipe</h2>
+        </div>
+        <div class="modal-body">
+          <form id="recipe-editor-form">
+            <input type="hidden" id="edit-recipe-id">
+            
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="recipe-form-name">Recipe Title</label>
+                <input type="text" id="recipe-form-name" placeholder="e.g. Garlic Herb Butter Steak" required>
+              </div>
+              <div class="form-group flex-1">
+                <label for="recipe-form-category">Category</label>
+                <select id="recipe-form-category" class="select-input" required>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner" selected>Dinner</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="recipe-form-prep">Prep Time (mins)</label>
+                <input type="number" id="recipe-form-prep" min="0" value="10" required>
+              </div>
+              <div class="form-group">
+                <label for="recipe-form-cook">Cook Time (mins)</label>
+                <input type="number" id="recipe-form-cook" min="0" value="15" required>
+              </div>
+              <div class="form-group">
+                <label for="recipe-form-servings">Servings</label>
+                <input type="number" id="recipe-form-servings" min="1" value="2" required>
+              </div>
+              <div class="form-group">
+                <label for="recipe-form-difficulty">Difficulty</label>
+                <select id="recipe-form-difficulty" class="select-input" required>
+                  <option value="Easy" selected>Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="recipe-form-image">Image URL (Optional)</label>
+              <input type="url" id="recipe-form-image" placeholder="https://images.unsplash.com/... (leave blank for default image)">
+            </div>
+
+            <div class="form-row form-section-split">
+              <!-- Left: Ingredients List Maker -->
+              <div class="form-col flex-1">
+                <div class="section-title-row">
+                  <h3>Ingredients</h3>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btn-add-form-ingredient">
+                    <i data-lucide="plus" class="icon-xs"></i> Add
+                  </button>
+                </div>
+                <div class="form-ingredients-list" id="form-ingredients-container">
+                  <!-- Row items dynamically added here -->
+                </div>
+              </div>
+
+              <!-- Right: Nutrition Facts -->
+              <div class="form-col flex-nutrition">
+                <h3>Nutrition Facts (per serving)</h3>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="recipe-form-cal">Calories (kcal)</label>
+                    <input type="number" id="recipe-form-cal" min="0" value="300" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="recipe-form-protein">Protein (g)</label>
+                    <input type="number" id="recipe-form-protein" min="0" value="15" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="recipe-form-carbs">Carbs (g)</label>
+                    <input type="number" id="recipe-form-carbs" min="0" value="30" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="recipe-form-fat">Fat (g)</label>
+                    <input type="number" id="recipe-form-fat" min="0" value="10" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="recipe-form-tags">Tags (comma-separated)</label>
+                  <input type="text" id="recipe-form-tags" placeholder="e.g. High-Protein, Keto, Spicy">
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="form-group">
+              <div class="section-title-row">
+                <label>Instructions / Steps</label>
+                <button type="button" class="btn btn-secondary btn-xs" id="btn-add-form-instruction">
+                  <i data-lucide="plus" class="icon-xs"></i> Add Step
+                </button>
+              </div>
+              <div class="form-instructions-list" id="form-instructions-container">
+                <!-- Instruction steps added here -->
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btn-close-recipe-editor">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Recipe</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MEAL SELECTOR MODAL (Add meal to plan) -->
+  <div class="modal" id="meal-selector-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close modal"><i data-lucide="x"></i></button>
+        <div class="modal-header">
+          <h2 id="meal-selector-title">Assign Meal</h2>
+          <p class="text-secondary text-sm" id="meal-selector-subtitle">Choose a recipe for Monday Breakfast</p>
+        </div>
+        <div class="modal-body">
+          <div class="search-input-wrapper mb-md">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="meal-selector-search" placeholder="Search recipe list...">
+          </div>
+          <div class="meal-selector-list" id="meal-selector-container">
+            <!-- List of recipes to select -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript Coordinator -->
+  <script src="data.js"></script>
+  <script src="recipes.js"></script>
+  <script src="planner.js"></script>
+  <script src="grocery.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

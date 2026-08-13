@@ -1,0 +1,17 @@
+{
+  "name": "NourishPlan - Recipe & Meal Planner",
+  "short_name": "NourishPlan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08090f",
+  "theme_color": "#7c3aed",
+  "description": "Manage recipes, plan weekly meals, track nutrition, and automatically generate grocery lists.",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
